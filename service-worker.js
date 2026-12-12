@@ -1,7 +1,7 @@
 /* TANGO-CHO Service Worker (stable updates)
- * Build: v48.0.5-persistent-byok
+ * Build: v48.0.6-model-migration
  */
-const CACHE_NAME = 'tango-cho-cache-v48.0.5-persistent-byok';
+const CACHE_NAME = 'tango-cho-cache-v48.0.6-model-migration';
 
 const CORE_ASSETS = [
   "./",
@@ -9,8 +9,8 @@ const CORE_ASSETS = [
   "./bank_enja.js",
   "./vocab_pool.js",
   "./style.css?v=48.0.3",
-  "./script.js?v=48.0.3",
-  "./api-response-fix.js?v=48.0.5",
+  "./script.js?v=48.0.6",
+  "./api-response-fix.js?v=48.0.6",
   "./manifest.json",
   "./share-target.html",
   "./icons/icon-192-v26.png",
@@ -45,7 +45,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.map((k) => (k === CACHE_NAME ? null : caches.delete(k))));
+    await Promise.all(keys.map((k) => (k.startsWith("tango-cho-cache-") && k !== CACHE_NAME ? caches.delete(k) : null)));
     await self.clients.claim();
   })());
 });
