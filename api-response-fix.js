@@ -93,6 +93,8 @@
         body: JSON.stringify(body),
         mode: "cors",
         credentials: "omit",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
         cache: "no-store",
         ...(ctrl ? { signal: ctrl.signal } : {}),
       });
@@ -150,6 +152,7 @@
 
     // A reasoning model can consume the output budget before producing visible text.
     // Retry once with a larger allowance when that happens.
+    if (apiKey !== getOpenAiApiKey()) throw new Error("APIキーが変更されたため、処理を中止しました。");
     if (!outputText && (data?.status === "incomplete" || reason)) {
       const retryLimit = Math.min(6000, Math.max(2400, firstLimit * 2));
       data = await requestOnce({
@@ -163,6 +166,7 @@
       reason = incompleteReason(data);
     }
 
+    if (apiKey !== getOpenAiApiKey()) throw new Error("APIキーが変更されたため、処理を中止しました。");
     if (!outputText) {
       const refusal = extractRefusal(data);
       if (refusal) throw new Error(`AIが応答できませんでした: ${refusal}`);
