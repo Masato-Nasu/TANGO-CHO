@@ -741,6 +741,8 @@ async function callOpenAiJson({ instruction, input, maxOutputTokens = 700 }) {
       }),
       mode: "cors",
       credentials: "omit",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
       cache: "no-store",
       ...(ctrl ? { signal: ctrl.signal } : {}),
     });
@@ -1955,8 +1957,9 @@ function syncTagFilterOptions(allWords) {
   if (!sel) return;
   const opts = collectTagOptions(allWords);
   const keep = (localStorage.getItem(TAG_FILTER_KEY) || sel.value || "all").trim() || "all";
-  sel.innerHTML = `<option value="all">タグ: 全て</option>` + opts.map(o => `<option value="${o.norm}">${o.display}</option>`).join("");
-  if (sel.querySelector(`option[value="${keep}"]`)) {
+  const options = [new Option("タグ: 全て", "all"), ...opts.map(o => new Option(o.display, o.norm))];
+  sel.replaceChildren(...options);
+  if (options.some(o => o.value === keep)) {
     sel.value = keep;
   } else {
     sel.value = "all";
